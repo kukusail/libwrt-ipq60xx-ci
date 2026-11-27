@@ -1,0 +1,11 @@
+# 强制这些文件在仓库里用 LF，避免 Windows 端检出成 CRLF 后在 Linux CI 里跑挂
+* text=auto eol=lf
+*.sh   text eol=lf
+*.yml  text eol=lf
+*.yaml text eol=lf
+*.ini  text eol=lf
+*.config text eol=lf
+*.mk   text eol=lf
+*.patch text eol=lf
+*.tar.gz binary
+*.png binary
