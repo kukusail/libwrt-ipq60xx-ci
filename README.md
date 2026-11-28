@@ -29,12 +29,20 @@
 
 配置按 **设备配置 → 公共基础 → 配置片段** 三层叠加：
 
-- `wrt_core/deconfig/link_nn6000v2_libwrt.config`：机型 + 基础软件包
-- `wrt_core/deconfig/common/compile_base.config`：所有机型共用（ccache、中文默认设置、ttyd/upnp/wol/pbr/mosdns/smartdns/vantage 主题等）
-- `wrt_core/deconfig/fragments/nss.config`：**NSS 核心**——固件版本 11.4、NSS 内存档位、`kmod-qca-nss-drv-*` 全家桶、SKB 回收、SQM-NSS
-- `wrt_core/deconfig/fragments/proxy.config`：PassWall
+- `wrt_core/deconfig/link_nn6000v2_libwrt.config`：机型 + WiFi + 文件系统/USB + 指定服务
+- `wrt_core/deconfig/common/compile_base.config`：所有机型共用（ccache、中文默认设置、iptables-nft、vantage 主题）
+- `wrt_core/deconfig/fragments/nss.config`：**NSS 核心**——固件版本 11.4、1024 内存档位、`kmod-qca-nss-drv-*` 全家桶、SKB 回收、SQM-NSS
 
-已内置的常用功能：AdGuardHome、Samba4、DiskMan、VLMCSD、自动重启、QuickFile、USB 网络/存储、NTFS3、eMMC 扩容工具。
+固件只保留指定内容，其余模板自带的插件都已剔除：
+
+- **服务**：frp 客户端/服务器、OpenClash、Samba4（网络共享）、qBittorrent
+- **存储**：hd-idle 硬盘休眠、block-mount、ntfs-3g / ntfs3 / exfat / vfat / ext4、USB 存储全驱动
+- **网络**：IPv6（odhcp6c、odhcpd-ipv6only、luci-proto-ipv6/ppp）、防火墙
+- **无线**：ath11k + `ipq-wifi-link_nn6000` 板级文件（Link-NN6000 校准数据）
+- **主题**：vantage 默认，argon 已装可选
+
+> 已移除：PassWall、AdGuard Home、MosDNS、SmartDNS、Lucky、OAF、策略路由(PBR)、网络唤醒、UPnP、VLMCSD、EasyTier、Netwiz、ttyd、DiskMan、QuickFile、自动重启、WireGuard/relay。
+
 
 ## 3. 后面要加东西，改哪里
 
