@@ -8,8 +8,12 @@ fix_default_set() {
     fi
 
     install -Dm544 "$BASE_PATH/files/uci-defaults/991_custom_settings" "$BUILD_DIR/package/base-files/files/etc/uci-defaults/991_custom_settings"
-    # 旧固件恢复配置后常见的 PPPoE / IPv6 冲突（wan6 挂裸设备 + wan.ipv6=auto）
+    # 旧固件恢复配置后常见的 PPPoE / IPv6 重复接口（wan6 挂裸设备 + wan.ipv6=auto）
     install -Dm544 "$BASE_PATH/files/uci-defaults/993-fix-pppoe-ipv6" "$BUILD_DIR/package/base-files/files/etc/uci-defaults/993-fix-pppoe-ipv6"
+    # uci-defaults 在"保留配置升级"时可能被 overlay 白化遮住，所以再挂一个每次启动都跑的 init 脚本
+    install -Dm755 "$BASE_PATH/files/init.d/fix-pppoe-ipv6" "$BUILD_DIR/package/base-files/files/etc/init.d/fix-pppoe-ipv6"
+    mkdir -p "$BUILD_DIR/package/base-files/files/etc/rc.d"
+    ln -sf ../init.d/fix-pppoe-ipv6 "$BUILD_DIR/package/base-files/files/etc/rc.d/S19fix-pppoe-ipv6"
     local wifi_defaults_path="$BUILD_DIR/package/base-files/files/etc/uci-defaults/992_set-wifi-uci.sh"
     if is_vikingyfy_owrt_build; then
         local wifi_detect_path="$BUILD_DIR/package/network/config/wifi-scripts/files/etc/hotplug.d/ieee80211/10-wifi-detect"

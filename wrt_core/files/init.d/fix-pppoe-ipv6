@@ -1,0 +1,38 @@
+#!/bin/sh /etc/rc.common
+# 每次启动检查 PPPoE + IPv6 的配置冲突（幂等）。
+#
+# 坏形态：wan(pppoe) 上已启用 IPv6（ipv6=auto/1），同时又手工建了一个
+#         wan6，且它挂在裸设备 'wan' 上（PPPoE 之上才有 IPv6）。
+#         这个 wan6 永远 up:false，只会让 LuCI 里出现两个 IPv6 接口。
+# 处理：  wan6.device 是 'wan' 时
+#           - wan.ipv6 已设置 -> 删掉重复的 wan6（动态 wan_6 已经负责 DHCPv6/PD）
+#           - wan.ipv6 未设置 -> 把 wan6.device 改成 '@wan'
+#
+# 之所以不用 uci-defaults：升级保留配置时 overlay 里的白化记录会把
+# /etc/uci-defaults 遮住，脚本不会执行。
+
+START=19
+STOP=89
+
+start() {
+	[ -f /etc/config/network ] || return 0
+	[ "$(uci -q get network.wan.proto)" = "pppoe" ] || return 0
+	[ "$(uci -q get network.wan6.device)" = "wan" ] || return 0
+
+	local ipv6
+	ipv6="$(uci -q get network.wan.ipv6)"
+
+	if [ -n "$ipv6" ]; then
+		uci -q delete network.wan6
+		uci -q commit network
+		logger -t fix-ipv6 "removed duplicate wan6 (wan.ipv6=$ipv6 already provides wan_6)"
+	else
+		uci -q set network.wan6.device='@wan'
+		uci -q commit network
+		logger -t fix-ipv6 "wan6 device -> @wan"
+	fi
+}
+
+stop() {
+	return 0
+}
