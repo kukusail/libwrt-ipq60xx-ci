@@ -1,0 +1,43 @@
+#!/bin/sh
+# 修复从旧固件恢复配置后遗留的 PPPoE / IPv6 冲突。
+#
+# 旧配置常见形态：
+#   config interface 'wan'   option proto 'pppoe'  option ipv6 'auto'
+#   config interface 'wan6'  option device 'wan'   option proto 'dhcpv6'
+# 其中 wan6 挂在裸设备 wan 上（PPPoE 之上才有 IPv6），会一直发不出 RS，
+# 表现为 IPv6 时有时无、logread 里刷 "error connecting LLA socket"。
+#
+# 本脚本把它规范成 config_generate 的标准形态：
+#   wan.ipv6='1'  +  wan6.device='@wan'
+#
+# 幂等：配置本来就正确时不写任何东西。
+
+[ -f /etc/config/network ] || exit 0
+command -v uci >/dev/null 2>&1 || exit 0
+
+proto=$(uci -q get network.wan.proto)
+[ "$proto" = "pppoe" ] || exit 0
+
+changed=0
+
+wan6_proto=$(uci -q get network.wan6.proto)
+wan6_dev=$(uci -q get network.wan6.device)
+if [ "$wan6_proto" = "dhcpv6" ]; then
+	if [ -z "$wan6_dev" ] || [ "$wan6_dev" = "wan" ]; then
+		uci -q set network.wan6.device='@wan'
+		changed=1
+	fi
+fi
+
+wan_ipv6=$(uci -q get network.wan.ipv6)
+if [ "$wan_ipv6" = "auto" ]; then
+	uci -q set network.wan.ipv6='1'
+	changed=1
+fi
+
+if [ "$changed" = "1" ]; then
+	uci -q commit network
+	logger -t fix-ipv6 "normalized PPPoE IPv6 config (wan6 -> @wan, wan.ipv6 -> 1)"
+fi
+
+exit 0

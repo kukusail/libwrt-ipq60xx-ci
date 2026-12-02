@@ -8,6 +8,8 @@ fix_default_set() {
     fi
 
     install -Dm544 "$BASE_PATH/files/uci-defaults/991_custom_settings" "$BUILD_DIR/package/base-files/files/etc/uci-defaults/991_custom_settings"
+    # 旧固件恢复配置后常见的 PPPoE / IPv6 冲突（wan6 挂裸设备 + wan.ipv6=auto）
+    install -Dm544 "$BASE_PATH/files/uci-defaults/993-fix-pppoe-ipv6" "$BUILD_DIR/package/base-files/files/etc/uci-defaults/993-fix-pppoe-ipv6"
     local wifi_defaults_path="$BUILD_DIR/package/base-files/files/etc/uci-defaults/992_set-wifi-uci.sh"
     if is_vikingyfy_owrt_build; then
         local wifi_detect_path="$BUILD_DIR/package/network/config/wifi-scripts/files/etc/hotplug.d/ieee80211/10-wifi-detect"
